@@ -14,10 +14,14 @@ runs:
       env:
           GH_TOKEN: ${{ github.token }}
       run: |
-        # these are changed in Windows
-        sudo="sudo"
-        install_path="/usr/local/bin/"
+        # this is changed in Windows
         exe=
+
+        # a directory of this job, so that we don't need sudo
+        install_path="$RUNNER_TEMP/setup-fd"
+        mkdir -p "$install_path"
+        echo "$install_path" >> "$GITHUB_PATH"
+        cd "$install_path"
 
         # select arch and OS
         case "${{ runner.arch }}" in
@@ -41,12 +45,7 @@ runs:
             ;;
           "Windows")
             runner_os="pc-windows"
-            sudo=""
             exe=".exe"
-
-            install_path="C:\\Program Files\\fd-find\\bin\\"
-            mkdir -p "$install_path"
-            echo "$install_path" >> $GITHUB_PATH
             ;;
         esac
 
@@ -82,4 +81,4 @@ runs:
         file="$(tar -tzf "$tarball" | grep "$regex")"
         tar -xzf "$tarball" "$file"
         chmod +x "$file"
-        $sudo mv "$file" "$install_path"
+        mv "$file" "$install_path"
